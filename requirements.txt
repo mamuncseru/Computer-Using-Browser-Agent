@@ -1,0 +1,4 @@
+anthropic
+playwright
+pydantic
+pytest
