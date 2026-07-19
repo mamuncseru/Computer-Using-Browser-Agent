@@ -21,7 +21,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
 - [x] **Phase 0 — Scaffold**: git repo, `.venv` (python3.11), deps (playwright, anthropic,
   pydantic, pytest), Chromium install + headless smoke test on this machine, package
   skeleton, config, this roadmap.
-- [ ] **Phase 1 — Browser controller**: `BrowserSession` wrapping sync Playwright —
+- [x] **Phase 1 — Browser controller**: `BrowserSession` wrapping sync Playwright —
   launch/goto/screenshot, `click(x, y)`, `type_text`, `press_key`, `scroll`, back,
   `PageState` (url, title, PNG bytes) after every action. Fixed 1280×800 viewport so
   model coordinates map 1:1 to pixels. Offline tests against local HTML pages.
