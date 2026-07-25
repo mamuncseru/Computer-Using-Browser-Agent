@@ -103,6 +103,8 @@ class BrowserAgent:
 
     def run(self, goal: str) -> AgentResult:
         result = AgentResult(goal=goal, success=False, summary="")
+        if self.config.auto_consent:
+            self.session.dismiss_cookies()
         state = self.session.state()
         messages: list[dict] = [
             {
@@ -189,7 +191,18 @@ class BrowserAgent:
             result.artifacts[params["filename"]] = params["content"]
             return Outcome(note=f"saved {params['filename']} ({len(params['content'])} chars)")
 
-        return self._execute_browser_action(name, params)
+        # Browser action: run it, then annotate any popups/dialogs it triggered.
+        before_dialogs = len(self.session.dismissed_dialogs)
+        before_popups = self.session.popups_opened
+        outcome = self._execute_browser_action(name, params)
+        extras: list[str] = []
+        for d in self.session.dismissed_dialogs[before_dialogs:]:
+            extras.append(f"auto-dismissed {d['type']} dialog")
+        if self.session.popups_opened > before_popups:
+            extras.append("followed newly opened tab")
+        if extras:
+            outcome.note += " (" + "; ".join(extras) + ")"
+        return outcome
 
     def _execute_browser_action(self, name: str, params: dict) -> "Outcome":
         s = self.session
@@ -207,10 +220,10 @@ class BrowserAgent:
             return Outcome(note=f"scrolled {params['dy']}px")
         if name == actions.NAVIGATE:
             s.navigate(params["url"])
-            return Outcome(note=f"navigated to {params['url']}")
+            return Outcome(note=f"navigated to {params['url']}{self._consent_note()}")
         if name == actions.GO_BACK:
             s.go_back()
-            return Outcome(note="went back")
+            return Outcome(note=f"went back{self._consent_note()}")
         if name == actions.WAIT:
             s.wait(float(params.get("seconds", 2)))
             return Outcome(note="waited")
@@ -218,14 +231,18 @@ class BrowserAgent:
             return self._close_tab()
         return Outcome(note=f"unknown action {name}", success=False)
 
+    def _consent_note(self) -> str:
+        if not self.config.auto_consent:
+            return ""
+        clicked = self.session.dismiss_cookies()
+        return f"; dismissed consent [{', '.join(clicked)}]" if clicked else ""
+
     def _close_tab(self) -> "Outcome":
-        pages = self.session.context.pages
-        if len(pages) <= 1:
+        live = [p for p in self.session.context.pages if not p.is_closed()]
+        if len(live) <= 1:
             return Outcome(note="only one tab open; nothing to close")
-        current = self.session.page
-        current.close()
-        self.session._page = self.session.context.pages[-1]
-        self.session._settle()
+        self.session.page.close()
+        self.session._settle()  # follows the newest remaining live tab
         return Outcome(note="closed tab")
 
 

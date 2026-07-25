@@ -29,7 +29,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   receives the current screenshot + url/title and answers with exactly one action tool
   call (`click`, `type_text`, `press_key`, `scroll`, `navigate`, `go_back`, `wait`,
   `done`). Per-turn token/cost tracking, step cap. Tests with a scripted fake client.
-- [ ] **Phase 3 — Popup & cookie-banner handling**: auto-dismiss JS dialogs, popup/new-tab
+- [x] **Phase 3 — Popup & cookie-banner handling**: auto-dismiss JS dialogs, popup/new-tab
   policy (agent follows the newest tab, `close_tab` tool to back out), heuristic
   cookie-consent sweep (known containers + button-text matching, prefer reject) run
   after navigations; everything logged. Model prompt covers what heuristics miss.
