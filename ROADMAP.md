@@ -25,7 +25,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   launch/goto/screenshot, `click(x, y)`, `type_text`, `press_key`, `scroll`, back,
   `PageState` (url, title, PNG bytes) after every action. Fixed 1280×800 viewport so
   model coordinates map 1:1 to pixels. Offline tests against local HTML pages.
-- [ ] **Phase 2 — Vision agent loop**: Anthropic tool-use loop — each turn the model
+- [x] **Phase 2 — Vision agent loop**: Anthropic tool-use loop — each turn the model
   receives the current screenshot + url/title and answers with exactly one action tool
   call (`click`, `type_text`, `press_key`, `scroll`, `navigate`, `go_back`, `wait`,
   `done`). Per-turn token/cost tracking, step cap. Tests with a scripted fake client.
