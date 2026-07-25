@@ -44,7 +44,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
 - [x] **Phase 6 — Goal runner + CLI**: `run` command that takes a goal string, gives the
   model a `save_result` tool for artifacts (e.g. the markdown comparison table), writes
   artifacts into the run directory, prints a summary. `python -m browser_agent run|replay`.
-- [ ] **Phase 7 — Offline demo + docs**: end-to-end offline demo (local HTML "flight site"
+- [x] **Phase 7 — Offline demo + docs**: end-to-end offline demo (local HTML "flight site"
   + scripted model) proving the whole pipeline without an API key, README walkthrough,
   final test pass.
 
