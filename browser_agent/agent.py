@@ -15,6 +15,7 @@ from typing import Any
 from . import actions
 from .browser import BrowserSession, PageState
 from .config import AgentConfig
+from .confirm import ConsoleConfirmer, Confirmer
 from .llm import ModelClient, TokenUsage
 
 SYSTEM_PROMPT = """\
@@ -73,10 +74,12 @@ class BrowserAgent:
         session: BrowserSession,
         client: ModelClient,
         config: AgentConfig | None = None,
+        confirmer: Confirmer | None = None,
     ):
         self.session = session
         self.client = client
         self.config = config or AgentConfig()
+        self.confirmer = confirmer or ConsoleConfirmer()
 
     # -- prompt / message construction --------------------------------------
 
@@ -191,6 +194,19 @@ class BrowserAgent:
             result.artifacts[params["filename"]] = params["content"]
             return Outcome(note=f"saved {params['filename']} ({len(params['content'])} chars)")
 
+        # Confirmation gate: if this action would submit a form, ask the human
+        # first. A decline is fed back to the model so it can re-plan.
+        if name in actions.SUBMITTING_ACTIONS and not self.config.auto_confirm:
+            target = self._submit_target(name, params)
+            if target is not None and not self.confirmer.confirm(target):
+                return Outcome(
+                    note=(
+                        f"Form submission '{target}' was cancelled by the user. "
+                        "Do not retry this submission; choose a different action or "
+                        "call done to stop."
+                    )
+                )
+
         # Browser action: run it, then annotate any popups/dialogs it triggered.
         before_dialogs = len(self.session.dismissed_dialogs)
         before_popups = self.session.popups_opened
@@ -230,6 +246,13 @@ class BrowserAgent:
         if name == actions.CLOSE_TAB:
             return self._close_tab()
         return Outcome(note=f"unknown action {name}", success=False)
+
+    def _submit_target(self, name: str, params: dict) -> str | None:
+        if name == actions.CLICK:
+            return self.session.submit_target_for_click(int(params["x"]), int(params["y"]))
+        if name == actions.PRESS_KEY:
+            return self.session.submit_target_for_key(params["key"])
+        return None
 
     def _consent_note(self) -> str:
         if not self.config.auto_consent:

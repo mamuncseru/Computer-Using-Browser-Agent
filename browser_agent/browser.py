@@ -48,6 +48,36 @@ _FIND_CONSENT_JS = """
 """
 
 
+# Does a click at (x, y) land on a control that submits a form?
+_SUBMIT_CLICK_JS = """
+([x, y]) => {
+  let node = document.elementFromPoint(x, y);
+  while (node && node !== document.body) {
+    const tag = node.tagName;
+    const type = (node.getAttribute && (node.getAttribute('type') || '')).toLowerCase();
+    if (tag === 'BUTTON' && (type === 'submit' || (type === '' && node.form)))
+      return (node.innerText || node.value || 'Submit').trim().slice(0, 60);
+    if (tag === 'INPUT' && (type === 'submit' || type === 'image'))
+      return (node.value || 'Submit').trim().slice(0, 60);
+    node = node.parentElement;
+  }
+  return null;
+}
+"""
+
+# Would pressing Enter now submit a form? True when focus is in a text-like
+# field that belongs to a form (Enter in a textarea inserts a newline instead).
+_SUBMIT_ENTER_JS = """
+() => {
+  const el = document.activeElement;
+  if (!el || el.tagName !== 'INPUT' || !el.form) return null;
+  const type = (el.getAttribute('type') || 'text').toLowerCase();
+  if (['button', 'submit', 'reset', 'checkbox', 'radio', 'file'].includes(type)) return null;
+  return el.form.getAttribute('name') || el.form.getAttribute('id') || 'form';
+}
+"""
+
+
 @dataclass
 class PageState:
     url: str
@@ -189,6 +219,23 @@ class BrowserSession:
 
     def wait(self, seconds: float) -> None:
         time.sleep(min(seconds, 15.0))
+
+    def submit_target_for_click(self, x: int, y: int) -> str | None:
+        """If a click at (x, y) would submit a form, return a label; else None."""
+        try:
+            return self.page.evaluate(_SUBMIT_CLICK_JS, [x, y])
+        except Exception:
+            return None
+
+    def submit_target_for_key(self, key: str) -> str | None:
+        """If pressing ``key`` now would submit a form, return a label; else None."""
+        if key.strip().lower() != "enter":
+            return None
+        try:
+            name = self.page.evaluate(_SUBMIT_ENTER_JS)
+        except Exception:
+            return None
+        return f"Enter in form '{name}'" if name else None
 
     def dismiss_cookies(self, max_rounds: int = 2) -> list[str]:
         """Heuristically dismiss cookie/consent banners.

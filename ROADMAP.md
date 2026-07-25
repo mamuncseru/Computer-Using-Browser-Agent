@@ -33,7 +33,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   policy (agent follows the newest tab, `close_tab` tool to back out), heuristic
   cookie-consent sweep (known containers + button-text matching, prefer reject) run
   after navigations; everything logged. Model prompt covers what heuristics miss.
-- [ ] **Phase 4 — Submission confirmation gate**: before executing a click or Enter that
+- [x] **Phase 4 — Submission confirmation gate**: before executing a click or Enter that
   would submit a form (detected via `elementFromPoint` / focused-element inspection),
   ask the human for y/n confirmation. Denials are reported back to the model so it can
   re-plan. `--yes` flag for unattended runs; injectable confirmer for tests.
