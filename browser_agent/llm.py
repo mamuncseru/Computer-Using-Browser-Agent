@@ -33,6 +33,14 @@ class TokenUsage:
             self.cache_write + other.cache_write,
         )
 
+    def as_dict(self) -> dict[str, int]:
+        return {
+            "input": self.input,
+            "output": self.output,
+            "cache_read": self.cache_read,
+            "cache_write": self.cache_write,
+        }
+
     def cost_usd(self, model: str) -> float:
         rates = PRICING.get(model)
         if rates is None:

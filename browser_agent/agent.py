@@ -9,6 +9,7 @@ browser and feeds back the resulting screenshot, until the model calls ``done``
 from __future__ import annotations
 
 import base64
+import time
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -17,6 +18,7 @@ from .browser import BrowserSession, PageState
 from .config import AgentConfig
 from .confirm import ConsoleConfirmer, Confirmer
 from .llm import ModelClient, TokenUsage
+from .runlog import RunLogger
 
 SYSTEM_PROMPT = """\
 You are a browser agent. You operate a real Chromium browser by looking at
@@ -59,6 +61,7 @@ class AgentResult:
     goal: str
     success: bool
     summary: str
+    start_url: str = ""
     steps: list[StepRecord] = field(default_factory=list)
     artifacts: dict[str, str] = field(default_factory=dict)
     usage: TokenUsage = field(default_factory=TokenUsage)
@@ -104,10 +107,12 @@ class BrowserAgent:
 
     # -- the loop ------------------------------------------------------------
 
-    def run(self, goal: str) -> AgentResult:
+    def run(self, goal: str, logger: RunLogger | None = None) -> AgentResult:
+        started_at = time.time()
         result = AgentResult(goal=goal, success=False, summary="")
         if self.config.auto_consent:
             self.session.dismiss_cookies()
+        result.start_url = self.session.page.url
         state = self.session.state()
         messages: list[dict] = [
             {
@@ -119,6 +124,8 @@ class BrowserAgent:
         ]
 
         for step in range(self.config.max_steps):
+            if logger is not None:
+                logger.log_screenshot(step, state.screenshot)
             turn = self.client.complete(
                 system=self._system(),
                 messages=messages,
@@ -152,12 +159,14 @@ class BrowserAgent:
                 note=outcome.note,
             )
             result.steps.append(record)
+            if logger is not None:
+                logger.log_step(record)
 
             if outcome.terminal:
                 result.success = outcome.success
                 result.summary = outcome.note
                 result.stopped_reason = "done"
-                return result
+                return self._finalize(result, logger, started_at)
 
             # Feed the resulting screenshot back as the tool result.
             state = self.session.state()
@@ -178,6 +187,18 @@ class BrowserAgent:
 
         result.summary = "Reached the step limit before completing the goal."
         result.stopped_reason = "max_steps"
+        return self._finalize(result, logger, started_at)
+
+    def _finalize(
+        self, result: AgentResult, logger: RunLogger | None, started_at: float
+    ) -> AgentResult:
+        if logger is not None:
+            try:
+                logger.log_final_screenshot(self.session.state().screenshot)
+            except Exception:
+                pass  # page may be gone; metadata still worth writing
+            logger.write_artifacts(result.artifacts)
+            logger.write_meta(result, self.config.model, started_at)
         return result
 
     # -- action execution ----------------------------------------------------

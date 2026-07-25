@@ -37,7 +37,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   would submit a form (detected via `elementFromPoint` / focused-element inspection),
   ask the human for y/n confirmation. Denials are reported back to the model so it can
   re-plan. `--yes` flag for unattended runs; injectable confirmer for tests.
-- [ ] **Phase 5 — Replayable action log**: per-run directory with `actions.jsonl`
+- [x] **Phase 5 — Replayable action log**: per-run directory with `actions.jsonl`
   (step, timestamp, action, params, url before/after, outcome) + numbered screenshots
   + `meta.json`. `replay` command re-executes a recorded run in the browser without
   calling the model.
