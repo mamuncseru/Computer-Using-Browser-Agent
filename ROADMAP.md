@@ -41,7 +41,7 @@ One commit per phase; each phase is checked off in the commit that completes it.
   (step, timestamp, action, params, url before/after, outcome) + numbered screenshots
   + `meta.json`. `replay` command re-executes a recorded run in the browser without
   calling the model.
-- [ ] **Phase 6 — Goal runner + CLI**: `run` command that takes a goal string, gives the
+- [x] **Phase 6 — Goal runner + CLI**: `run` command that takes a goal string, gives the
   model a `save_result` tool for artifacts (e.g. the markdown comparison table), writes
   artifacts into the run directory, prints a summary. `python -m browser_agent run|replay`.
 - [ ] **Phase 7 — Offline demo + docs**: end-to-end offline demo (local HTML "flight site"

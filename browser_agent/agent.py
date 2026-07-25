@@ -11,7 +11,7 @@ from __future__ import annotations
 import base64
 import time
 from dataclasses import dataclass, field
-from typing import Any
+from typing import Any, Callable
 
 from . import actions
 from .browser import BrowserSession, PageState
@@ -107,7 +107,12 @@ class BrowserAgent:
 
     # -- the loop ------------------------------------------------------------
 
-    def run(self, goal: str, logger: RunLogger | None = None) -> AgentResult:
+    def run(
+        self,
+        goal: str,
+        logger: RunLogger | None = None,
+        on_step: "Callable[[StepRecord], None] | None" = None,
+    ) -> AgentResult:
         started_at = time.time()
         result = AgentResult(goal=goal, success=False, summary="")
         if self.config.auto_consent:
@@ -161,6 +166,8 @@ class BrowserAgent:
             result.steps.append(record)
             if logger is not None:
                 logger.log_step(record)
+            if on_step is not None:
+                on_step(record)
 
             if outcome.terminal:
                 result.success = outcome.success
