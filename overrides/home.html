@@ -1,0 +1,240 @@
+{% extends "main.html" %}
+
+{% block content %}
+<style>
+  /* Landing page only: let the sections run edge to edge. */
+  .md-content__inner { margin: 0 !important; padding: 0 !important; max-width: 100% !important; }
+  .md-content__inner::before { display: none; }
+  .md-main__inner.md-grid { margin-top: 0 !important; max-width: 100% !important; }
+  .ag-home .md-content, .md-content { max-width: 100% !important; }
+</style>
+
+{# ══════════════════════════════════════════════════════════════
+   HERO
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-hero">
+  <div class="ag-hero__inner">
+    <div>
+      <span class="ag-badge">Agentic Browser</span>
+      <span class="ag-badge">Playwright + Vision</span>
+      <h1>Drive a real browser,<br><em>one screenshot at a time.</em></h1>
+      <p class="ag-hero__sub">
+        A screenshot-driven browser agent that controls real Chromium through
+        Playwright using 1:1 pixel coordinates, automatic cookie and dialog
+        handling, a human confirmation gate before any form submission, and
+        model-free replayable action logs.
+      </p>
+      <div class="ag-hero__actions">
+        <a href="getting-started/" class="ag-btn ag-btn--primary">Get started →</a>
+        <a href="end-to-end/" class="ag-btn ag-btn--outline">End-to-end guide</a>
+      </div>
+    </div>
+    <div class="ag-hero__code">
+      <div class="ag-window">
+        <div class="ag-window__bar">
+          <span class="ag-window__dot"></span><span class="ag-window__dot"></span><span class="ag-window__dot"></span>
+          <span class="ag-window__title">python examples/offline_demo.py · no API key</span>
+        </div>
+<pre><span class="cm"># screenshot -> action loop on local SkyFinder site</span>
+  [00] click(x=<span class="num">124</span>, y=<span class="num">101</span>) -> clicked (124, 101)
+  [01] type_text(text=<span class="kw">'PHL'</span>) -> typed 3 chars
+  [02] click(x=<span class="num">329</span>, y=<span class="num">101</span>) -> clicked (329, 101)
+  [03] type_text(text=<span class="kw">'SFO'</span>) -> typed 3 chars
+<span class="hl">  &gt;&gt; CONFIRMATION GATE: submit form — Search flights? [yes]</span>  [06] click(x=<span class="num">688</span>, y=<span class="num">101</span>) -> clicked (688, 101)
+  [08] save_result(<span class="kw">'flights_comparison.md'</span>) -> 146 chars
+<span class="hl">  Outcome:  <span class="ok">SUCCESS</span> (done) · 10 steps · $0.0625</span>
+<span class="cm"># Cookie banner: auto-dismissed via 'reject'</span>
+<span class="cm"># Replay reproduced the search submit: True</span></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   THE IDEA
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Core architecture</div>
+    <h2>Pixels in, coordinate actions out — no DOM selectors required</h2>
+    <div class="ag-question">
+      Give the agent a natural-language goal such as "find the 3 cheapest flights
+      PHL → SFO next month and save a comparison table", and let it browse the
+      way a person would: look at the viewport, click, type, scroll, and confirm
+      before submitting.
+    </div>
+    <p class="ag-section__desc">
+      Because the vision model never sees HTML, the agent does not break when a
+      site changes its DOM structure or obfuscates class names. The viewport is
+      locked at <strong>1280×800</strong> so model coordinates map 1:1 onto
+      Playwright mouse events, while a thin browser wrapper handles the
+      mechanisms that would otherwise block an agent: JS modals, popup tabs,
+      cookie banners, and risky form submissions.
+    </p>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   DESIGN PRINCIPLES
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Design principles</div>
+    <h2>Four mechanisms that make browser automation safe and testable</h2>
+    <p class="ag-section__desc">
+      Every component is decoupled behind a small protocol (<code>ModelClient</code>,
+      <code>Confirmer</code>, <code>BrowserSession</code>), so the entire
+      pipeline runs and tests deterministically offline.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-card__icon">🖼️</div>
+        <h3>1:1 Screenshot State</h3>
+        <p>The model receives only the 1280×800 PNG viewport, current URL, and
+          page title, and responds with exactly one tool call per turn from a
+          10-action vocabulary.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🛡️</div>
+        <h3>Form-Submission Gate</h3>
+        <p>Before executing a click on a submit control or pressing <code>Enter</code>
+          in a form input, the agent asks a human for y/n confirmation. Denials
+          are fed back to the model so it re-plans instead of retrying.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">🍪</div>
+        <h3>Popups, Dialogs &amp; Cookies</h3>
+        <p>JS <code>alert</code>/<code>confirm</code> dialogs are auto-handled,
+          new tabs are followed with <code>close_tab</code> to back out, and a
+          heuristic sweep dismisses cookie banners preferring reject over accept.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-card__icon">📼</div>
+        <h3>Model-Free Replay</h3>
+        <p>Every run writes numbered screenshots, <code>actions.jsonl</code>,
+          <code>meta.json</code>, and saved artifacts. <code>replay</code>
+          re-executes the action stream in Chromium without calling the model.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   VERIFICATION AT A GLANCE
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">By the numbers</div>
+    <h2>Complete 8-phase build, verified end to end offline</h2>
+    <p class="ag-section__desc">
+      All tests and the offline flight-search demo drive real headless Chromium
+      with a scripted model client — no API key required. See the
+      <a href="results/">results &amp; verification page</a> for the full trace.
+    </p>
+    <div class="ag-grid">
+      <div class="ag-card">
+        <div class="ag-stat">30 / 30</div>
+        <h3>Offline Playwright tests</h3>
+        <p>Passing across 7 test modules covering coordinate actions, the agent
+          loop, popups/cookies, the submission gate, replay, CLI, and the demo.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">1280 × 800</div>
+        <h3>Fixed pixel viewport</h3>
+        <p>Screenshot coordinates map 1:1 to <code>page.mouse.click(x, y)</code>,
+          eliminating scaling math between the vision model and the browser.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">10 <small>actions</small></div>
+        <h3>Compact tool vocabulary</h3>
+        <p><code>click</code>, <code>type_text</code>, <code>press_key</code>,
+          <code>scroll</code>, <code>navigate</code>, <code>go_back</code>,
+          <code>close_tab</code>, <code>wait</code>, <code>save_result</code>,
+          and <code>done</code>.</p>
+      </div>
+      <div class="ag-card">
+        <div class="ag-stat">0 <small>LLM calls</small></div>
+        <h3>During run replay</h3>
+        <p><code>replay()</code> wraps the session with a <code>_NoModel</code>
+          guard that raises if any model call is attempted, proving replays are
+          purely deterministic.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   TUTORIALS
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section ag-section--alt">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Learn by doing</div>
+    <h2>Tutorials</h2>
+    <p class="ag-section__desc">Every tutorial runs locally against headless Chromium with no API key required.</p>
+    <div class="ag-grid">
+      <a href="tutorials/browser-coordinates/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 01</div><h3>Drive Chromium by coordinates</h3></div>
+        <div class="ag-tut__body">
+          <p>Launch a <code>BrowserSession</code>, load a local HTML page,
+            inspect <code>PageState</code>, and drive clicks, typing, keys, and
+            scrolling by pixel coordinates.</p>
+          <div class="ag-tags"><span class="ag-tag">Playwright</span><span class="ag-tag">Offline</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/scripted-agent/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 02</div><h3>Build a scripted agent loop</h3></div>
+        <div class="ag-tut__body">
+          <p>Wire <code>ScriptedClient</code> into <code>BrowserAgent</code> to
+            run a multi-step search, save a markdown artifact, and inspect token
+            usage and USD cost.</p>
+          <div class="ag-tags"><span class="ag-tag">Agent Loop</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/safety-and-popups/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 03</div><h3>Popups, cookies &amp; confirmation gates</h3></div>
+        <div class="ag-tut__body">
+          <p>Watch reject-preferred cookie dismissal, JS dialog auto-handling,
+            new-tab tracking, and how a denied form submission feeds back into
+            the model to trigger re-planning.</p>
+          <div class="ag-tags"><span class="ag-tag">Safety</span><span class="ag-tag">Offline</span><span class="ag-tag">15 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+      <a href="tutorials/record-and-replay/" class="ag-tut">
+        <div class="ag-tut__head"><div class="ag-tut__num">Tutorial 04</div><h3>Record &amp; replay runs offline</h3></div>
+        <div class="ag-tut__body">
+          <p>Capture screenshots, <code>actions.jsonl</code>, and
+            <code>meta.json</code> with <code>run_goal()</code>, then re-execute
+            the entire run in Chromium without calling the model.</p>
+          <div class="ag-tags"><span class="ag-tag">Replay</span><span class="ag-tag">Artifacts</span><span class="ag-tag">10 min</span></div>
+          <span class="ag-tut__link">Read tutorial →</span>
+        </div>
+      </a>
+    </div>
+  </div>
+</section>
+
+{# ══════════════════════════════════════════════════════════════
+   QUICK START
+══════════════════════════════════════════════════════════════ #}
+<section class="ag-section">
+  <div class="ag-section__inner">
+    <div class="ag-section__label">Quick start</div>
+    <h2>From clone to offline flight demo in two minutes</h2>
+    <p class="ag-section__desc">All tests and the offline demo run locally on headless Chromium without an Anthropic API key.</p>
+    <div class="ag-steps">
+      <div class="ag-step"><div class="ag-step__num">01</div><h4>Clone</h4>
+        <p><code>git clone https://github.com/mamuncseru/Computer-Using-Browser-Agent</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">02</div><h4>Install</h4>
+        <p><code>pip install -r requirements.txt &amp;&amp; playwright install chromium</code></p></div>
+      <div class="ag-step"><div class="ag-step__num">03</div><h4>Verify</h4>
+        <p><code>pytest</code>, 30 offline Chromium tests across all 7 modules</p></div>
+      <div class="ag-step"><div class="ag-step__num">04</div><h4>Run offline demo</h4>
+        <p><code>python examples/offline_demo.py</code>, full flight search + replay</p></div>
+    </div>
+    <a href="getting-started/" class="ag-btn ag-btn--primary">Read the full guide →</a>
+  </div>
+</section>
+{% endblock %}

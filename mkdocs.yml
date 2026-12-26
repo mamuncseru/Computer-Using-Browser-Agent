@@ -1,0 +1,97 @@
+site_name: Computer-Using Browser Agent
+site_description: >-
+  A screenshot-driven browser agent that drives real Chromium via Playwright
+  using coordinate actions, automatic cookie/dialog handling, a human
+  confirmation gate on form submissions, and model-free replayable action logs.
+site_url: https://mamuncseru.github.io/Computer-Using-Browser-Agent/
+repo_url: https://github.com/mamuncseru/Computer-Using-Browser-Agent
+repo_name: mamuncseru/Computer-Using-Browser-Agent
+edit_uri: ""
+copyright: Research project
+
+theme:
+  name: material
+  custom_dir: overrides
+  palette:
+    - scheme: default
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: blue
+      accent: light blue
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  icon:
+    repo: fontawesome/brands/github
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - search.highlight
+    - search.suggest
+    - content.code.copy
+    - content.code.annotate
+    - content.tabs.link
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - def_list
+  - tables
+  - md_in_html
+  - pymdownx.details
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+  - pymdownx.arithmatex:
+      generic: true
+  - toc:
+      permalink: true
+
+plugins:
+  - search
+
+extra_css:
+  - stylesheets/extra.css
+
+extra_javascript:
+  - javascripts/mathjax.js
+  - https://unpkg.com/mathjax@3/es5/tex-mml-chtml.js
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/mamuncseru/Computer-Using-Browser-Agent
+  generator: false
+
+nav:
+  - Home: index.md
+  - Getting Started: getting-started.md
+  - End-to-End Guide: end-to-end.md
+  - Tutorials:
+      - Overview: tutorials/index.md
+      - "01 · Drive Chromium by coordinates": tutorials/browser-coordinates.md
+      - "02 · Build a scripted agent loop": tutorials/scripted-agent.md
+      - "03 · Popups, cookies & confirmation gates": tutorials/safety-and-popups.md
+      - "04 · Record & replay runs offline": tutorials/record-and-replay.md
+  - Concepts: concepts.md
+  - Guides:
+      - CLI & live runs: guides/cli-and-live-runs.md
+      - Custom model clients & confirmers: guides/extending.md
+      - Action vocabulary & cost tracking: guides/actions-and-pricing.md
+  - Results: results.md
+  - Roadmap: roadmap.md
+  - Source ↗: https://github.com/mamuncseru/Computer-Using-Browser-Agent
